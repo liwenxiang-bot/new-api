@@ -688,8 +688,12 @@ func TestInvoiceHTTPWorkflowAndOwnership(t *testing.T) {
 	response = invoiceHTTPRequest(t, fixture.router, http.MethodGet, selfPath+"/file", fixture.other.session.AccessToken, "", nil)
 	assert.Equal(t, http.StatusNotFound, response.Code)
 	assert.NotContains(t, response.Body.String(), "invoice-private-content")
-	const ownerPAT = "invoice-http-test-owner-personal-access-token"
-	require.NoError(t, model.UpdateUserAccessToken(fixture.owner.userID, ownerPAT))
+	patSuffix, err := common.GenerateRandomCharsKey(43)
+	require.NoError(t, err)
+	ownerPAT := model.AccessTokenPrefix + patSuffix
+	ownerToken := &model.UserAccessToken{Name: "invoice token", TokenHash: model.AccessTokenFingerprint(ownerPAT), TokenHint: model.AccessTokenHint(ownerPAT)}
+	require.NoError(t, ownerToken.SetScopes([]string{"wallet:read"}))
+	require.NoError(t, model.CreateUserAccessToken(fixture.owner.userID, ownerToken, service.AccessTokenMaxPerUser))
 	response = invoiceHTTPRequest(t, fixture.router, http.MethodGet, selfPath+"/file", ownerPAT, "", nil)
 	require.Equal(t, http.StatusOK, response.Code)
 	assert.Equal(t, pdf, response.Body.Bytes(), "personal access tokens retain owner-scoped downloads")

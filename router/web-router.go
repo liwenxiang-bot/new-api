@@ -12,7 +12,6 @@ import (
 	"github.com/QuantumNous/new-api/controller"
 	"github.com/QuantumNous/new-api/middleware"
 	"github.com/gin-contrib/gzip"
-	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
 	nethtml "golang.org/x/net/html"
 )
@@ -25,21 +24,29 @@ type WebAssets struct {
 
 func SetWebRouter(router *gin.Engine, assets WebAssets, pluginDispatcher gin.HandlerFunc) {
 	frontendFS := common.EmbedFolder(assets.BuildFS, "web/dist")
-	serveStatic := static.Serve("/", frontendFS)
+	compress := gzip.Gzip(gzip.DefaultCompression)
+	serveFiles := middleware.ServeFrontendFiles(frontendFS)
 
 	router.NoRoute(
 		pluginDispatcher,
 		middleware.RouteTag("web"),
-		gzip.Gzip(gzip.DefaultCompression),
+		func(c *gin.Context) {
+			// ServeFrontendFiles sends build files already compressed. Entry pages
+			// are rendered below with the current site configuration.
+			pagePath := path.Clean(c.Request.URL.Path)
+			if pagePath == "/" || pagePath == "/index.html" || !frontendFS.Exists("/", c.Request.URL.Path) {
+				compress(c)
+			}
+		},
 		middleware.AccessTokenAudit(),
-		middleware.GlobalWebRateLimit(),
+		middleware.GlobalWebRateLimit(frontendFS),
 		middleware.Cache(),
 		func(c *gin.Context) {
 			// Serve every entry URL through the current site configuration, including
 			// index.html, which the static file server otherwise handles itself.
 			pagePath := path.Clean(c.Request.URL.Path)
 			if pagePath != "/" && pagePath != "/index.html" {
-				serveStatic(c)
+				serveFiles(c)
 			}
 		},
 		func(c *gin.Context) {

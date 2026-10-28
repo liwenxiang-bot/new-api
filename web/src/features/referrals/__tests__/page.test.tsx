@@ -333,7 +333,7 @@ test('reward history shows the referred user ID and requests the next server pag
   if (!baseGet) throw new Error('Missing API fixture')
   vi.mocked(api.get).mockImplementation(async (url, config) => {
     if (url !== '/api/user/self/affiliate_rewards') return baseGet(url, config)
-    const secondPage = config?.params.p === 2
+    const secondPage = (config?.params as { p?: number } | undefined)?.p === 2
     return {
       data: {
         success: true,

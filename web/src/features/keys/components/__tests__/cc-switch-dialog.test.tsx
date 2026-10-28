@@ -80,9 +80,7 @@ describe('CC Switch unfiltered model selection', () => {
     renderDialog(onOpenChange)
     fireEvent.click(screen.getByRole('radio', { name: 'Codex' }))
     fireEvent.focus(screen.getByPlaceholderText('Select or enter model name'))
-    fireEvent.mouseDown(
-      await screen.findByRole('option', { name: 'gpt-example' })
-    )
+    fireEvent.click(await screen.findByRole('option', { name: 'gpt-example' }))
     fireEvent.click(screen.getByRole('button', { name: 'Open CC Switch' }))
 
     expect(open).toHaveBeenCalledOnce()
