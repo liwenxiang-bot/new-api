@@ -401,14 +401,14 @@ func TestAffiliateRewardDatabaseMatrix(t *testing.T) {
 					require.NoError(t, db.Where(map[string]any{"key": "AffiliateRewardMinTransfer"}).First(&savedMinimum).Error)
 					assert.Equal(t, "2.01", savedMinimum.Value)
 					common.AffiliateRewardMinTransfer = 0
-					loadOptionsFromDatabase()
-					loadOptionsFromDatabase()
+					require.NoError(t, LoadOptionsFromDatabase())
+					require.NoError(t, LoadOptionsFromDatabase())
 					assert.Equal(t, 2.01, common.AffiliateRewardMinTransfer, "a persisted threshold must survive repeated option reloads")
 					assert.Error(t, gotInviter.TransferAffQuotaToQuota(200), "a changed threshold must apply before a transfer")
 					assert.Equal(t, gotInviter, getAffiliateRewardTestUser(t, inviter.Id), "a below-threshold transfer must leave balances unchanged")
 					require.NoError(t, UpdateOption("AffiliateRewardMinTransfer", "2"))
 					common.AffiliateRewardMinTransfer = 0
-					loadOptionsFromDatabase()
+					require.NoError(t, LoadOptionsFromDatabase())
 					assert.Equal(t, 2.0, common.AffiliateRewardMinTransfer)
 
 					expected := gotInviter
