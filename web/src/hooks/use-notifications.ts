@@ -66,7 +66,7 @@ function getAnnouncementKey(item: Record<string, unknown>): string {
 export function useNotifications() {
   const [popoverOpen, setPopoverOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<'notice' | 'announcements'>(
-    'notice'
+    'announcements'
   )
 
   // Fetch Notice from API
