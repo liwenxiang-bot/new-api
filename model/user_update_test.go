@@ -413,9 +413,14 @@ func TestExactAccountEmailLookup(t *testing.T) {
 				require.NoError(t, login.ValidateAndFill())
 				assert.Equal(t, 3, login.Id)
 			}
-			require.NoError(t, db.Exec("INSERT INTO users (id, email) VALUES (4, ?)", address).Error)
+			// An OAuth-only account sharing the address leaves one password account to sign in to.
+			require.NoError(t, db.Exec("INSERT INTO users (id, username, email, password, status) VALUES (4, ?, ?, '', ?)", "oauth", address, common.UserStatusEnabled).Error)
 			require.ErrorIs(t, lookup.FillUserByEmail(), ErrEmailAmbiguous)
 			login := User{Username: address, Password: password}
+			require.NoError(t, login.ValidateAndFill())
+			assert.Equal(t, 3, login.Id)
+			require.NoError(t, db.Exec("INSERT INTO users (id, email, password, status) VALUES (5, ?, ?, ?)", address, hash, common.UserStatusEnabled).Error)
+			login = User{Username: address, Password: password}
 			require.ErrorIs(t, login.ValidateAndFill(), ErrInvalidCredentials)
 		})
 	}

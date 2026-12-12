@@ -1086,8 +1086,13 @@ func (user *User) ValidateAndFill() (err error) {
 	// Preserve username lookup semantics; email must identify one exact account.
 	err = DB.Where("username = ?", username).First(user).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) && strings.Contains(username, "@") {
-		user.Email = username
-		err = user.FillUserByEmail()
+		// Accounts without a password cannot sign in here, so an OAuth account
+		// sharing the address does not make it ambiguous for password login.
+		var matched *User
+		matched, err = uniqueUserByEmail(DB.Where("password <> ''"), username)
+		if err == nil {
+			*user = *matched
+		}
 	}
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) || errors.Is(err, ErrEmailNotFound) || errors.Is(err, ErrEmailAmbiguous) {
@@ -1174,12 +1179,18 @@ func IsEmailAlreadyTaken(email string) bool {
 }
 
 func GetUniqueUserByEmail(email string) (*User, error) {
+	return uniqueUserByEmail(DB, email)
+}
+
+// uniqueUserByEmail returns the single account in tx whose normalized email is
+// exactly email.
+func uniqueUserByEmail(tx *gorm.DB, email string) (*User, error) {
 	email = NormalizeEmail(email)
 	if email == "" {
 		return nil, ErrEmailNotFound
 	}
 	var candidates []User
-	if err := DB.Where("LOWER(email) = ?", email).Find(&candidates).Error; err != nil {
+	if err := tx.Where("LOWER(email) = ?", email).Find(&candidates).Error; err != nil {
 		return nil, err
 	}
 	// Compare normalized emails in Go so accent-insensitive database collations
