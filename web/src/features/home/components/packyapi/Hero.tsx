@@ -87,7 +87,7 @@ export function Hero(props: HeroProps) {
             </span>
 
             <h1
-              className='landing-fade-up text-4xl leading-[1.15] font-bold tracking-tight sm:text-5xl lg:text-[3.5rem] xl:text-6xl 2xl:text-[4.25rem]'
+              className='landing-fade-up text-4xl leading-[1.15] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem] xl:text-6xl 2xl:text-[4.25rem]'
               style={{ animationDelay: '60ms', color: 'var(--text-0)' }}
             >
               {t(HERO.titleLine1)}

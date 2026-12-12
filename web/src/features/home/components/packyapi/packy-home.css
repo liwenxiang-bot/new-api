@@ -444,6 +444,14 @@ html.packy-snap-enabled .packy-footer-snap {
   }
 }
 
+/* Narrow desktop: the headline sits in the left column of the two-column
+   layout, so size it from that column's width to keep each line whole. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .packy-home h1 {
+    font-size: clamp(3rem, calc((100vw - 8rem) * 0.0545), 3.5rem);
+  }
+}
+
 @media (max-width: 640px) {
   .packy-home h1 {
     font-size: clamp(1.5rem, 7.3vw, 2.75rem);
