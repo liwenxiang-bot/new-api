@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { HtmlContent } from '@/components/html-content'
 import { useStatus } from '@/hooks/use-status'
+import { useSupportChat } from '@/hooks/use-support-chat'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 
@@ -117,6 +118,7 @@ function LegalLinks(props: { leadingSeparator?: boolean }) {
 }
 
 export function Footer(props: FooterProps) {
+  useSupportChat()
   const { t } = useTranslation()
   const {
     systemName,
