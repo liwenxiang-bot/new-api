@@ -49,28 +49,39 @@ export const ENDPOINTS = [
   '/v1/audio/translations',
 ]
 
+// 首屏三项数据：数值与后缀分开，便于从 0 滚动到目标值
 export const STATS = [
-  { value: '30+', label: 'Supported Models' },
-  { value: '99.9%', label: 'SLA Availability' },
-  { value: '7', label: 'Multi-Region Nodes' },
+  { end: 30, suffix: '+', decimals: 0, label: 'Supported Models' },
+  { end: 99.9, suffix: '%', decimals: 1, label: 'SLA Availability' },
+  { end: 7, suffix: '', decimals: 0, label: 'Multi-Region Nodes' },
 ]
 
-// hero 右侧三张能力卡片
-export const HERO_CARDS = [
+export type HeroCardVisual = 'sparkline' | 'bars' | 'meter'
+
+// hero 右侧能力面板的三行
+export const HERO_CARDS: {
+  icon: string
+  title: string
+  desc: string
+  visual: HeroCardVisual
+}[] = [
   {
     icon: 'activity',
     title: 'Real-Time Routing',
     desc: 'Switch dynamically based on health and latency weights to ensure the best response.',
+    visual: 'sparkline',
   },
   {
     icon: 'chart',
     title: 'Unified Monitoring',
     desc: 'Visualize calls, costs, and errors in one place to keep track of operational status.',
+    visual: 'bars',
   },
   {
     icon: 'cloud',
     title: 'Smart Rate Limiting',
     desc: 'Use multidimensional policies to prioritize core workloads and avoid traffic spikes.',
+    visual: 'meter',
   },
 ]
 
@@ -85,25 +96,21 @@ export const FEATURES = {
       icon: 'activity',
       title: 'One Entry Point, Fast Connections',
       desc: 'Connect all AI model providers with a single domain and API key, with intelligent failover to keep your business running.',
-      tone: 'indigo',
     },
     {
       icon: 'chart',
       title: 'Full-Stack Observability and Risk Control',
       desc: 'Monitor calls, error rates, and costs in real time, and configure rate limits, alerts, and security policies in one click.',
-      tone: 'sky',
     },
     {
       icon: 'cloud',
       title: 'On-Demand Scaling and Cost Optimization',
       desc: 'Control costs and concurrency with multi-channel quotas, intelligent routing, and batch task scheduling.',
-      tone: 'teal',
     },
     {
       icon: 'layers',
       title: 'A Developer-Friendly Experience',
       desc: 'Compatible with the OpenAI API protocol, with SDKs, examples, and a Web Playground for easy iteration and deployment.',
-      tone: 'violet',
     },
   ],
 }

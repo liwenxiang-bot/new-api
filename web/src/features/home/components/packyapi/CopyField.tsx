@@ -52,40 +52,40 @@ export function CopyField({ label, value, endpoints }: Props) {
   }
 
   return (
-    <div
-      className='packy-endpoint-card w-full max-w-xl rounded-2xl border p-3 shadow-lg backdrop-blur md:p-4'
-      style={{ borderColor: 'var(--border)', background: 'var(--card)' }}
-    >
+    <div className='w-full max-w-2xl'>
       <span
-        className='mb-2 block text-[11px] tracking-wide uppercase'
+        className='mb-2.5 block text-xs tracking-wide'
         style={{ color: 'var(--text-2)' }}
       >
         {label}
       </span>
       <div
-        className='endpoint-input relative flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors'
-        style={{ borderColor: 'var(--border)', background: 'var(--bg-1)' }}
+        className='endpoint-input relative flex h-14 items-center gap-3 rounded-xl border pr-3 pl-4 transition-colors'
+        style={{
+          borderColor: 'var(--border-strong)',
+          background: 'var(--card)',
+        }}
       >
         <input
           readOnly
           value={value}
           onFocus={(e) => e.currentTarget.select()}
-          className='min-w-0 flex-1 truncate bg-transparent text-sm outline-none md:text-base'
+          className='min-w-0 flex-1 truncate bg-transparent text-sm outline-none sm:font-mono md:text-base'
           style={{ color: 'var(--text-0)' }}
           aria-label={t('Base URL')}
         />
         {/* 接口轮播：始终显示，窄屏自动收窄不溢出 */}
-        <div className='min-w-0 shrink'>
+        <div className='max-w-[42%] min-w-0 shrink max-[369px]:hidden sm:max-w-none'>
           <EndpointCarousel items={endpoints} />
         </div>
         <button
           type='button'
           onClick={copy}
           aria-label={t('Copy')}
-          className='ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors'
-          style={{ color: 'var(--text-1)', background: 'var(--border)' }}
+          className='packy-copy-button flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors'
+          style={{ color: 'var(--text-2)' }}
         >
-          <IconCopy size={16} />
+          <IconCopy size={17} />
         </button>
         {copied && (
           <span

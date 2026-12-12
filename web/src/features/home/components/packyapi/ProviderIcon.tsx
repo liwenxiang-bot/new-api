@@ -16,8 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useTranslation } from 'react-i18next'
-
 // 厂商图标：使用 @lobehub/icons（MIT 许可，AI 厂商图标集）的 SVG，
 // 已复制到 public/providers/。彩色版自带配色；单色版用主题文字色渲染。
 
@@ -47,47 +45,48 @@ const FILE: Record<string, string> = {
 // 单色 logo（无 -color 版）：用 CSS mask 上主题文字色，保证深浅色都可见
 const MONO = new Set(['OpenAI', 'Grok', 'Moonshot', 'Suno', 'Midjourney'])
 
-export function ProviderIcon({ name }: { name: string }) {
-  const { t } = useTranslation()
+interface ProviderIconProps {
+  name: string
+}
 
-  if (name === 'More') {
+/** 厂商图标，纯装饰：厂商名由旁边的文字给出。 */
+export function ProviderIcon(props: ProviderIconProps) {
+  if (props.name === 'More') {
     return (
-      <div
-        className='flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold'
+      <span
+        aria-hidden='true'
+        className='flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold sm:h-10 sm:w-10'
         style={{ color: 'var(--text-2)', border: '1px dashed var(--border)' }}
-        title={t('More')}
       >
         30+
-      </div>
+      </span>
     )
   }
 
-  const file = FILE[name]
+  const file = FILE[props.name]
   if (!file) {
     return (
-      <div
-        className='flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold'
+      <span
+        aria-hidden='true'
+        className='flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold sm:h-10 sm:w-10'
         style={{ color: 'var(--text-2)', background: 'var(--bg-1)' }}
-        title={t(name)}
       >
-        {name.slice(0, 2)}
-      </div>
+        {props.name.slice(0, 2)}
+      </span>
     )
   }
 
   const src = `${import.meta.env.BASE_URL}providers/${file}.svg`
 
   return (
-    <div
-      className='flex h-10 w-10 items-center justify-center rounded-xl'
+    <span
+      aria-hidden='true'
+      className='flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10'
       style={{ background: 'var(--bg-1)' }}
-      title={t(name)}
     >
-      {MONO.has(name) ? (
+      {MONO.has(props.name) ? (
         // 单色图标：用 mask 染成主题文字色（深色背景显浅、浅色背景显深）
         <span
-          aria-label={t(name)}
-          role='img'
           style={{
             display: 'block',
             width: 22,
@@ -104,8 +103,8 @@ export function ProviderIcon({ name }: { name: string }) {
           }}
         />
       ) : (
-        <img src={src} alt={t(name)} width={22} height={22} loading='lazy' />
+        <img src={src} alt='' width={22} height={22} loading='lazy' />
       )}
-    </div>
+    </span>
   )
 }

@@ -19,15 +19,33 @@ For commercial licensing, please contact support@quantumnous.com
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { cn } from '@/lib/utils'
+
+import { Counter } from '../sections/stats'
 import { CopyField } from './CopyField'
-import { HERO, STATS, HERO_CARDS, ENDPOINTS } from './data/content'
-import { ICONS, IconPlay, IconDoc, IconExternal, type IconKey } from './Icons'
+import { HERO, STATS, ENDPOINTS } from './data/content'
+import { GridBackdrop } from './GridBackdrop'
+import { HeroPanel } from './HeroPanel'
+import { IconPlay, IconDoc, IconExternal } from './Icons'
 
 interface HeroProps {
   baseUrl: string
   docsUrl: string
   primaryHref: '/keys' | '/sign-up' | '/sign-in'
 }
+
+/** 背景网格里微微亮起的格子，按 [列, 行] 对齐到网格线。 */
+const LIT_GRID_CELLS = [
+  [13, 2],
+  [22, 12],
+  [4, 13],
+]
+
+/** 数据行淡入的延迟；数字等淡入开始后再从 0 滚动。 */
+const STATS_ENTRANCE_DELAY_MS = 300
+
+const SECONDARY_BUTTON_CLASS =
+  'flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-medium sm:gap-2 sm:px-5 sm:py-3 lg:text-base'
 
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
@@ -37,36 +55,31 @@ export function Hero(props: HeroProps) {
       className='relative flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden'
       style={{ background: 'var(--bg-0)' }}
     >
-      {/* 背景光晕 */}
-      <div className='pointer-events-none absolute inset-0 overflow-hidden'>
+      {/* 背景：细网格 + 左上角一团光晕 */}
+      <div
+        className='pointer-events-none absolute inset-0 overflow-hidden'
+        aria-hidden='true'
+      >
+        <GridBackdrop litCells={LIT_GRID_CELLS} />
         <div
-          className='absolute -top-24 -left-32 h-[420px] w-[420px] rounded-full blur-3xl'
+          className='absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full blur-3xl md:-top-48 md:-left-48 md:h-[640px] md:w-[640px]'
           style={{
             background:
               'radial-gradient(circle, var(--glow-1) 0%, transparent 70%)',
           }}
         />
-        <div
-          className='absolute -right-24 -bottom-20 h-[360px] w-[360px] rounded-full blur-3xl'
-          style={{
-            background:
-              'radial-gradient(circle, var(--glow-2) 0%, transparent 70%)',
-          }}
-        />
       </div>
 
-      <div className='relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col justify-start px-5 pt-24 pb-12 md:justify-center md:px-6 md:pt-32 lg:px-8'>
-        <div className='grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]'>
+      <div className='relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pt-24 pb-10 md:px-8 md:pt-28 md:pb-12 lg:px-10 2xl:max-w-[90rem]'>
+        <div className='grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] xl:gap-20'>
           {/* 左列 */}
-          <div className='flex flex-col gap-6 md:gap-7'>
+          <div className='flex min-w-0 flex-col gap-6 md:gap-7'>
             <span
-              className='landing-fade-up self-start rounded-full border px-3.5 py-1 text-xs font-medium tracking-widest uppercase'
+              className='landing-fade-up self-start rounded-full border px-4 py-1.5 text-xs font-medium tracking-widest uppercase'
               style={{
                 animationDelay: '0ms',
                 borderColor:
-                  'color-mix(in srgb, var(--primary) 35%, transparent)',
-                background:
-                  'color-mix(in srgb, var(--primary) 12%, transparent)',
+                  'color-mix(in srgb, var(--primary) 45%, transparent)',
                 color: 'var(--primary)',
               }}
             >
@@ -74,7 +87,7 @@ export function Hero(props: HeroProps) {
             </span>
 
             <h1
-              className='landing-fade-up text-4xl leading-tight font-bold tracking-wide sm:text-5xl lg:text-5xl'
+              className='landing-fade-up text-4xl leading-[1.15] font-bold tracking-tight sm:text-5xl lg:text-[3.5rem] xl:text-6xl 2xl:text-[4.25rem]'
               style={{ animationDelay: '60ms', color: 'var(--text-0)' }}
             >
               {t(HERO.titleLine1)}
@@ -83,7 +96,7 @@ export function Hero(props: HeroProps) {
             </h1>
 
             <p
-              className='landing-fade-up max-w-xl text-base leading-relaxed'
+              className='landing-fade-up max-w-2xl text-base leading-relaxed text-pretty lg:text-[1.0625rem] 2xl:text-lg'
               style={{ animationDelay: '120ms', color: 'var(--text-1)' }}
             >
               {t(HERO.subtitle)}
@@ -106,7 +119,7 @@ export function Hero(props: HeroProps) {
             >
               <Link
                 to={props.primaryHref}
-                className='flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium text-white shadow-md transition-transform hover:scale-[1.03]'
+                className='flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:gap-2 sm:px-6 sm:py-3 lg:text-base'
                 style={{ background: 'var(--primary)' }}
               >
                 <IconPlay size={15} />
@@ -116,11 +129,13 @@ export function Hero(props: HeroProps) {
                 href={props.docsUrl}
                 target='_blank'
                 rel='noreferrer'
-                className='flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-medium transition-transform hover:scale-[1.03]'
+                className={cn(
+                  SECONDARY_BUTTON_CLASS,
+                  'packy-secondary-button transition-colors'
+                )}
                 style={{
-                  borderColor: 'var(--border)',
-                  background: 'var(--card)',
-                  color: 'var(--text-1)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--text-0)',
                 }}
               >
                 <IconDoc size={15} />
@@ -131,11 +146,13 @@ export function Hero(props: HeroProps) {
                   href={HERO.tertiaryHref}
                   target='_blank'
                   rel='noreferrer'
-                  className='flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-medium transition-transform hover:scale-[1.03]'
+                  className={cn(
+                    SECONDARY_BUTTON_CLASS,
+                    'packy-secondary-button transition-colors'
+                  )}
                   style={{
-                    borderColor: 'var(--border)',
-                    background: 'var(--card)',
-                    color: 'var(--text-1)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--text-0)',
                   }}
                 >
                   <IconExternal size={15} />
@@ -143,10 +160,9 @@ export function Hero(props: HeroProps) {
                 </a>
               ) : (
                 <span
-                  className='flex cursor-default items-center gap-1.5 rounded-full border px-4 py-2.5 text-sm font-medium'
+                  className={cn(SECONDARY_BUTTON_CLASS, 'cursor-default')}
                   style={{
                     borderColor: 'var(--border)',
-                    background: 'var(--card)',
                     color: 'var(--text-2)',
                   }}
                 >
@@ -156,98 +172,50 @@ export function Hero(props: HeroProps) {
               )}
             </div>
 
-            <div
-              className='landing-fade-up flex flex-wrap gap-4 pt-1'
-              style={{ animationDelay: '300ms' }}
+            <dl
+              className='landing-fade-up grid grid-cols-[auto_auto_1fr] pt-3 sm:flex sm:flex-wrap sm:gap-y-4'
+              style={{ animationDelay: `${STATS_ENTRANCE_DELAY_MS}ms` }}
             >
-              {STATS.map((s) => (
+              {STATS.map((stat, index) => (
                 <div
-                  key={s.label}
-                  className='flex flex-col gap-0.5 rounded-xl border border-dashed px-4 py-2.5 shadow-sm transition-transform duration-300 hover:scale-105'
-                  style={{
-                    borderColor:
-                      'color-mix(in srgb, var(--primary) 28%, transparent)',
-                    background:
-                      'color-mix(in srgb, var(--primary) 6%, transparent)',
-                  }}
+                  key={stat.label}
+                  className={cn(
+                    'flex flex-col-reverse justify-end gap-1.5 pr-3 sm:pr-12',
+                    index > 0 && 'border-l pl-4 sm:pl-12'
+                  )}
+                  style={{ borderColor: 'var(--border-strong)' }}
                 >
-                  <span
-                    className='stat-num text-2xl font-bold tracking-tight sm:text-3xl'
-                    style={{ color: 'var(--text-0)' }}
-                  >
-                    {s.value}
-                  </span>
-                  <span
-                    className='text-xs tracking-wide uppercase'
+                  <dt
+                    className='text-xs lg:text-sm'
                     style={{ color: 'var(--text-2)' }}
                   >
-                    {t(s.label)}
-                  </span>
+                    {t(stat.label)}
+                  </dt>
+                  {/* data-final 让样式按最终数值预留宽度，滚动时旁边的文字不会被挤动 */}
+                  <dd
+                    className='stat-num stat-figure text-[1.625rem] font-bold sm:text-3xl lg:text-4xl'
+                    style={{ color: 'var(--text-0)' }}
+                    data-final={`${stat.end.toFixed(stat.decimals)}${stat.suffix}`}
+                  >
+                    <Counter
+                      end={stat.end}
+                      suffix={stat.suffix}
+                      decimals={stat.decimals}
+                      duration={900}
+                      delay={STATS_ENTRANCE_DELAY_MS}
+                    />
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
 
-          {/* 右列：三张能力卡片面板 */}
+          {/* 右列：能力面板 */}
           <div
-            className='landing-fade-up relative'
+            className='landing-fade-up min-w-0'
             style={{ animationDelay: '360ms' }}
           >
-            <div className='relative mx-auto max-w-md'>
-              <div
-                className='absolute inset-0 rounded-[36px] opacity-50 blur-3xl'
-                style={{
-                  background:
-                    'linear-gradient(135deg, var(--glow-1), var(--glow-2))',
-                }}
-              />
-              <div
-                className='relative flex flex-col gap-5 rounded-[28px] border p-6 shadow-xl backdrop-blur-xl'
-                style={{
-                  borderColor: 'var(--border)',
-                  background: 'var(--card)',
-                }}
-              >
-                {HERO_CARDS.map((c, i) => {
-                  const Icon = ICONS[c.icon as IconKey]
-                  return (
-                    <div
-                      key={c.title}
-                      className='group card-float flex flex-col gap-2 rounded-2xl border px-5 py-4 shadow-sm transition-shadow duration-300 hover:shadow-lg'
-                      style={{
-                        borderColor: 'var(--border)',
-                        background: 'var(--bg-1)',
-                        animationDelay: `${i * 0.8}s`,
-                      }}
-                    >
-                      <div className='flex items-center gap-3'>
-                        <span
-                          className='flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105'
-                          style={{
-                            background: 'rgba(99,102,241,0.14)',
-                            color: 'var(--primary)',
-                          }}
-                        >
-                          <Icon size={18} />
-                        </span>
-                        <span
-                          className='text-sm font-semibold'
-                          style={{ color: 'var(--text-0)' }}
-                        >
-                          {t(c.title)}
-                        </span>
-                      </div>
-                      <span
-                        className='text-xs leading-relaxed'
-                        style={{ color: 'var(--text-2)' }}
-                      >
-                        {t(c.desc)}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+            <HeroPanel />
           </div>
         </div>
       </div>

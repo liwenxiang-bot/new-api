@@ -25,10 +25,19 @@ interface CounterProps {
   prefix?: string
   duration?: number
   decimals?: number
+  /** Milliseconds to stay at zero before counting, e.g. while an entrance animation plays. */
+  delay?: number
 }
 
-function Counter(props: CounterProps) {
-  const { end, suffix = '', prefix = '', duration = 1600, decimals = 0 } = props
+export function Counter(props: CounterProps) {
+  const {
+    end,
+    suffix = '',
+    prefix = '',
+    duration = 1600,
+    decimals = 0,
+    delay = 0,
+  } = props
   const ref = useRef<HTMLSpanElement>(null)
   const startedRef = useRef(false)
 
@@ -41,15 +50,15 @@ function Counter(props: CounterProps) {
   const animate = useCallback(() => {
     const el = ref.current
     if (!el) return
-    const start = performance.now()
+    const start = performance.now() + delay
     const step = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1)
+      const progress = Math.min(Math.max((now - start) / duration, 0), 1)
       const eased = 1 - Math.pow(1 - progress, 3)
       el.textContent = `${prefix}${formatValue(eased * end)}${suffix}`
       if (progress < 1) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
-  }, [end, duration, prefix, suffix, formatValue])
+  }, [end, duration, delay, prefix, suffix, formatValue])
 
   useEffect(() => {
     const el = ref.current

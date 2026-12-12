@@ -75,7 +75,7 @@ export function EndpointCarousel({ items, intervalMs = 2200 }: Props) {
         {list.map((it, i) => (
           <div
             key={i === items.length ? `${it}-clone` : it}
-            className='flex items-center justify-end font-bold whitespace-nowrap'
+            className='flex items-center justify-end font-mono font-medium whitespace-nowrap'
             style={{ height: ITEM_H, color: 'var(--primary)' }}
           >
             {it}

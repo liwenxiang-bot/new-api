@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useStatus } from '@/hooks/use-status'
@@ -29,6 +29,9 @@ import { Hero } from './Hero'
 import { HowItWorks } from './HowItWorks'
 
 import './packy-home.css'
+
+/** 再矮的窗口也不把内容缩到这个比例以下，改为让该屏可以滚动。 */
+const MIN_PAGE_FIT = 0.6
 
 interface PackyHomeProps {
   isAuthenticated: boolean
@@ -51,8 +54,10 @@ function normalizeBaseUrl(value: unknown): string | null {
 }
 
 export function PackyHome(props: PackyHomeProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { status } = useStatus()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const language = i18n.resolvedLanguage ?? i18n.language
 
   useEffect(() => {
     const root = document.documentElement
@@ -62,6 +67,40 @@ export function PackyHome(props: PackyHomeProps) {
       root.classList.remove('packy-snap-enabled')
     }
   }, [])
+
+  // 桌面端每屏正好占一屏（样式给每屏设了最小高度）。窗口较矮或文案较长时
+  // 内容会超出一屏，这里按超出的比例缩小该屏内容；窄屏没有最小高度，不处理。
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+
+    const fitPages = () => {
+      const contents = root.querySelectorAll<HTMLElement>(
+        '.packy-page > section > div:not([aria-hidden="true"])'
+      )
+      for (const content of contents) {
+        content.style.removeProperty('--fit')
+      }
+      for (const content of contents) {
+        const page = content.closest<HTMLElement>('.packy-page')
+        if (!page) continue
+        const screenHeight = Number.parseFloat(getComputedStyle(page).minHeight)
+        const pageHeight = page.getBoundingClientRect().height
+        if (!(screenHeight > 0) || pageHeight <= screenHeight + 1) continue
+        const fit = Math.max(screenHeight / pageHeight, MIN_PAGE_FIT)
+        content.style.setProperty('--fit', fit.toFixed(3))
+      }
+    }
+
+    fitPages()
+    window.addEventListener('resize', fitPages)
+    // 网页字体加载完成后文字高度会变，需要重新测量
+    void document.fonts?.ready.then(fitPages)
+
+    return () => {
+      window.removeEventListener('resize', fitPages)
+    }
+  }, [language])
 
   const statusData = status?.data
   const configuredBaseUrl = normalizeBaseUrl(
@@ -95,7 +134,7 @@ export function PackyHome(props: PackyHomeProps) {
   }
 
   return (
-    <div className='packy-home'>
+    <div ref={rootRef} className='packy-home'>
       <div className='packy-page'>
         <Hero
           baseUrl={baseUrl}

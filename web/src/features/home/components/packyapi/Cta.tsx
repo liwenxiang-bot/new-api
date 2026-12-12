@@ -20,8 +20,15 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CTA } from './data/content'
+import { GridBackdrop } from './GridBackdrop'
 import { IconPlay, IconDoc, IconExternal } from './Icons'
 import { Reveal } from './Reveal'
+
+/** 网格里亮起的格子，避开中间的卡片。 */
+const LIT_GRID_CELLS = [
+  [3, 3],
+  [22, 11],
+]
 
 interface CtaProps {
   docsUrl: string
@@ -33,14 +40,15 @@ export function Cta(props: CtaProps) {
 
   return (
     <section
-      className='flex flex-col justify-center'
+      className='relative flex flex-col justify-center overflow-hidden'
       style={{ background: 'var(--bg-0)' }}
     >
-      <div className='mx-auto flex w-full max-w-5xl flex-col px-5 py-12 md:px-6 lg:px-8'>
+      <GridBackdrop litCells={LIT_GRID_CELLS} />
+      <div className='relative z-10 mx-auto flex w-full max-w-5xl flex-col px-5 py-12 md:px-8 lg:px-10 2xl:max-w-6xl'>
         <Reveal>
           {/* 卡片：overflow-hidden 把倾斜渐变层裁切在内部 */}
           <div
-            className='relative overflow-hidden rounded-3xl border px-6 py-12 text-center md:px-12'
+            className='relative overflow-hidden rounded-3xl border px-6 py-12 text-center md:px-12 lg:py-16 2xl:py-20'
             style={{ borderColor: 'var(--border)', background: 'var(--card)' }}
           >
             {/* 顶部柔光 */}
@@ -64,13 +72,13 @@ export function Cta(props: CtaProps) {
 
             <div className='relative z-10 flex flex-col items-center gap-6'>
               <h2
-                className='text-3xl font-semibold md:text-4xl'
+                className='text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl lg:text-[2.75rem] 2xl:text-5xl'
                 style={{ color: 'var(--text-0)' }}
               >
                 {t(CTA.title)}
               </h2>
               <p
-                className='max-w-2xl text-base leading-relaxed'
+                className='max-w-2xl text-base leading-relaxed text-pretty lg:max-w-3xl lg:text-[1.0625rem] 2xl:text-lg'
                 style={{ color: 'var(--text-1)' }}
               >
                 {t(CTA.subtitle)}

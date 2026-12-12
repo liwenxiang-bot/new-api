@@ -21,83 +21,63 @@ import { useTranslation } from 'react-i18next'
 import { FEATURES } from './data/content'
 import { ICONS, type IconKey } from './Icons'
 import { Reveal } from './Reveal'
-
-const TONE: Record<string, string> = {
-  indigo: 'rgba(99,102,241,0.16)',
-  sky: 'rgba(14,165,233,0.16)',
-  teal: 'rgba(20,184,166,0.16)',
-  violet: 'rgba(129,140,248,0.18)',
-}
+import { Section, SectionHeading } from './Section'
 
 export function Features() {
   const { t } = useTranslation()
 
   return (
-    <section
-      className='flex flex-col justify-center'
-      style={{ background: 'var(--bg-0)' }}
-    >
-      <div className='mx-auto flex w-full max-w-6xl flex-col px-5 py-20 md:px-6 lg:px-8'>
-        <Reveal>
-          <span
-            className='text-sm tracking-widest uppercase'
-            style={{ color: 'var(--text-2)' }}
-          >
-            {t(FEATURES.eyebrow)}
-          </span>
-          <h2
-            className='mt-3 text-3xl font-semibold md:text-4xl'
-            style={{ color: 'var(--text-0)' }}
-          >
-            {t(FEATURES.title)}
-          </h2>
-          <p
-            className='mt-4 max-w-2xl text-base leading-relaxed'
-            style={{ color: 'var(--text-1)' }}
-          >
-            {t(FEATURES.subtitle)}
-          </p>
-        </Reveal>
+    <Section>
+      <SectionHeading
+        eyebrow={t(FEATURES.eyebrow)}
+        title={t(FEATURES.title)}
+        subtitle={t(FEATURES.subtitle)}
+      />
 
-        <div className='mt-10 grid gap-6 md:grid-cols-2'>
-          {FEATURES.items.map((f, i) => {
-            const Icon = ICONS[f.icon as IconKey]
-            return (
-              <Reveal key={f.title} delay={i * 90}>
+      <ul className='mt-10 grid gap-5 md:grid-cols-2 lg:gap-6 2xl:mt-14 2xl:gap-8'>
+        {FEATURES.items.map((feature, index) => {
+          const Icon = ICONS[feature.icon as IconKey]
+          return (
+            <li key={feature.title}>
+              <Reveal delay={index * 90} className='h-full'>
                 <div
-                  className='group flex h-full flex-col gap-5 rounded-2xl border p-6 shadow-sm transition-transform duration-300 hover:-translate-y-1.5'
+                  className='group flex h-full flex-col gap-4 rounded-2xl border p-6 shadow-sm transition-transform duration-300 hover:-translate-y-1.5 lg:p-7 2xl:gap-5 2xl:p-9'
                   style={{
                     borderColor: 'var(--border)',
                     background: 'var(--card)',
                   }}
                 >
-                  <span
-                    className='flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3'
-                    style={{
-                      background: TONE[f.tone],
-                      color: 'var(--primary)',
-                    }}
-                  >
-                    <Icon size={20} />
-                  </span>
-                  <h3
-                    className='text-xl font-semibold'
-                    style={{ color: 'var(--text-0)' }}
-                  >
-                    {t(f.title)}
-                  </h3>
+                  <div className='flex items-center gap-4'>
+                    <span
+                      aria-hidden='true'
+                      className='flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3'
+                      style={{
+                        background:
+                          'color-mix(in srgb, var(--primary) 12%, transparent)',
+                        color: 'var(--primary)',
+                      }}
+                    >
+                      <Icon size={22} />
+                    </span>
+                    <h3
+                      className='min-w-0 text-xl font-semibold text-balance lg:text-2xl 2xl:text-[1.75rem]'
+                      style={{ color: 'var(--text-0)' }}
+                    >
+                      {t(feature.title)}
+                    </h3>
+                  </div>
                   <p
-                    className='text-sm leading-relaxed'
+                    className='text-sm leading-relaxed text-pretty lg:text-base 2xl:text-lg'
                     style={{ color: 'var(--text-1)' }}
                   >
-                    {t(f.desc)}
+                    {t(feature.desc)}
                   </p>
                 </div>
               </Reveal>
-            )
-          })}
-        </div>
-      </div>
-    </section>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
   )
 }

@@ -21,54 +21,43 @@ import { useTranslation } from 'react-i18next'
 import { ECOSYSTEM } from './data/content'
 import { ProviderIcon } from './ProviderIcon'
 import { Reveal } from './Reveal'
+import { Section, SectionHeading } from './Section'
 
 export function Ecosystem() {
   const { t } = useTranslation()
 
   return (
-    <section
-      className='flex flex-col justify-center'
-      style={{ background: 'var(--bg-0)' }}
-    >
-      <div className='mx-auto flex w-full max-w-6xl flex-col px-5 py-20 md:px-6 lg:px-8'>
-        <Reveal className='text-center'>
-          <span
-            className='text-sm tracking-widest uppercase'
-            style={{ color: 'var(--text-2)' }}
-          >
-            {t(ECOSYSTEM.eyebrow)}
-          </span>
-          <h2
-            className='mt-3 text-3xl font-semibold md:text-4xl'
-            style={{ color: 'var(--text-0)' }}
-          >
-            {t(ECOSYSTEM.title)}
-          </h2>
-          <p
-            className='mx-auto mt-4 max-w-xl text-base leading-relaxed'
-            style={{ color: 'var(--text-1)' }}
-          >
-            {t(ECOSYSTEM.subtitle)}
-          </p>
-        </Reveal>
+    <Section>
+      <SectionHeading
+        centered
+        eyebrow={t(ECOSYSTEM.eyebrow)}
+        title={t(ECOSYSTEM.title)}
+        subtitle={t(ECOSYSTEM.subtitle)}
+      />
 
-        <div className='mt-10 flex flex-wrap items-center justify-center gap-4 sm:gap-6'>
-          {ECOSYSTEM.providers.map((p, i) => (
-            <Reveal key={p} delay={(i % 7) * 60}>
+      <ul className='mt-10 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 lg:mt-12 lg:grid-cols-5 2xl:mt-14 2xl:gap-5'>
+        {ECOSYSTEM.providers.map((provider, index) => (
+          <li key={provider}>
+            <Reveal delay={(index % 5) * 60}>
               <div
-                aria-label={t(p)}
-                className='flex h-16 w-28 items-center justify-center rounded-2xl border shadow-sm transition-transform duration-300 hover:-translate-y-2 hover:shadow-lg'
+                className='flex h-16 items-center gap-2 rounded-2xl border px-2.5 shadow-sm transition-transform duration-300 hover:-translate-y-1.5 hover:shadow-lg sm:gap-3 sm:px-4 lg:h-[4.5rem] xl:px-5 2xl:h-20 2xl:px-6'
                 style={{
                   borderColor: 'var(--border)',
                   background: 'var(--card)',
                 }}
               >
-                <ProviderIcon name={p} />
+                <ProviderIcon name={provider} />
+                <span
+                  className='min-w-0 truncate text-[0.8125rem] font-medium sm:text-sm xl:text-base 2xl:text-lg'
+                  style={{ color: 'var(--text-0)' }}
+                >
+                  {t(provider)}
+                </span>
               </div>
             </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }
